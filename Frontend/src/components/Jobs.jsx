@@ -1,0 +1,59 @@
+import FilterCard from "./FilterCard"
+import Job from "./Job";
+import Navbar from "./shared/Navbar"
+//apni jo jobs hai wo ek nahi hongi multiple ho sakti hain
+const jobsArray=[1,2,3,4,5,6,7,8];//let's suppose 8 job hain hamare pass(job page me bahut sari job hongi)
+const Jobs = () => { //ye to ho gaya Jobs ,abb iss Jobs me multiple job aayengi(toh uske liye job.jsx)
+  return (
+    <div>  {/*Jobs wale page me aapko 2 component dikhenge, pahla toh apna filter page(jaha pe left side me apna filter hoga,
+    jisme aaplog filter apply kar rahe hoge),or right side me aapke card honge job ke(jitne bhi job posting hogi,woh job posting aapki right side me dikh rahi hogi)*/}
+    {/*means ye 2 pages bannewale hai*/}
+        <Navbar/>   {/*abb hamare Jobs page pe Navbar bhi aayega*/}
+        <div className="max-w-7xl mx-auto mt-5">
+            <div className="flex gap-5">
+                {/*Filter page*/}
+                <div className="w-20%">
+                    <FilterCard/>
+                </div>
+                {/*Job Card*/}
+                {                //agar ek bhi job nahi mila toh ye message display karaunga  nahi toh job ko display kara dunga
+                    jobsArray.length<=0 ? <span>Job not found</span> : (//agar ek bhi job exist karta hai yaha pe toh wo display kara do
+                        <div className="flex-1 h-[88vh] overflow-y-auto pb-5">
+                            <div className="grid grid-cols-3 gap-4">  {/*3 dibbe honge, aur in dibbo ke bich me 5 ka gap hoga[diibe(grid) use kar rahe taaki cards apni sahi position me aaye] (grid-cols => means dibbe x-axis me rahenge)*/}
+                                {
+                                    jobsArray.map((item,index) =>(   //or jo job tha(job component me) usko mai call kar dunga  yaha pe
+                                        <div>
+                                            <Job/>
+                                        </div>
+                                    ))   
+                                }
+                            </div>
+                        </div>
+                    )
+                }
+            </div>
+        </div>
+    </div>
+  )
+}
+
+export default Jobs
+
+
+
+
+
+//margin => space outside the border
+//padding => space between element & border
+
+//div (max-w-7xl mx-auto): Iska kaam hai poore content ki width limit karna aur screen ke center me align karna.
+
+//div (flex gap-5): Iska kaam hai andar ke items (FilterCard aur Job cards) ko side-by-side (column style) layout me arrange karna aur unke beech space dena
+
+
+//ailwind me 7xl ka standard size 80rem (approx. 1280 pixels) hota hai.
+
+//max-w-7xl ka matlab hota hai "Maximum Width: 7 Extra Large".
+//Iska use kisi bhi element (jaise div) ki maximum width ko limit karne ke liye kiya jata hai taaki jab user bohot badi screen
+//  (jaise Laptop ya PC) par website dekhe, toh content poori screen par stretch na ho jaye aur ek proper centered layout bane 
+// rahe.
