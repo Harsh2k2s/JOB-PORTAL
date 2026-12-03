@@ -1,18 +1,17 @@
+import { useSelector } from "react-redux";
 import LatestJobCards from "./LatestJobCards";
-import Navbar from "./shared/Navbar";
 
 const LatestJobs = () => {
-    const randomJobs=[1,2,3,4,5,6,7,8];
+    const {allJobs}=useSelector(store=>store.job)
   return (
     <div className="max-w-7xl mx-auto my-20">
-        <Navbar />
         <h1 className="text-4xl font-bold"><span className="text-[#6A38C2]">Latest & Top</span>Job Openings</h1>  {/*uske baad yaha pe bahut sari cards(job ke liye) display hongi*/}
         {/*multiple Job cards display hongi yaha par (abb cards ke liye mai ek naya component banaunga*/}
         {/*cards => multiple card ke liye mai ek naya component banaunga(LatestJobCard) */}
         <div className="grid grid-cols-3 gap-4 my-5">  {/*3 grids(cards/boxes) honge x-axis me, aur har box ke bich me 4 ka gap rahega */}
             {
-                randomJobs.slice(0,6).map((item,index)=> <LatestJobCards/>) //iske andar mujhe items milenge,aur uske baad uska index milega
-            }
+                allJobs.length<=0 ? <span>No Job Available</span> : allJobs.slice(0,6).map((job)=> <LatestJobCards key={job._id} job={job}/>) //iske andar mujhe items milenge,aur uske baad uska index milega
+            }{/*agar iski(allJobs length 0 nahi hai toh uss case me saari jobs print kar do Home page par latest job me*/}
         </div>
     </div>
   )

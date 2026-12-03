@@ -5,11 +5,18 @@ import App from './App.jsx'
 import { Toaster } from './components/ui/sonner'
 import { Provider } from 'react-redux'
 import store from './redux/store'
+import { persistStore } from 'redux-persist'
+import { PersistGate } from 'redux-persist/integration/react'
+
+
+const persistor = persistStore(store)//persistor banaunga toh,const persistor equal to persistStore() & iske andar uss store ko pass kar dunga
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <PersistGate loading={null} persistor={persistor}> {/*PersistGate ke andar sabse pahle loading kar denge null,& uske baad persistor me apna persistor daal dunga */}
+        <App />           {/* & iss App ko uske andar leke aa jao(matlab rap kar do persistor me) => toh ye persist ho jaayega */}
+      </PersistGate>
       <Toaster/>
     </Provider>
   </StrictMode>,

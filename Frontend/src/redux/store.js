@@ -1,10 +1,47 @@
-import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authSlice from "./authSlice"
+import jobSlice from "./jobSlice"
+import {
+    persistReducer,
+    FLUSH,
+    REHYDRATE,
+    PAUSE,
+    PERSIST,
+    PURGE,
+    REGISTER,
+} from 'redux-persist'
+import storage from 'redux-persist/lib/storage'
+
+const resolvedStorage = storage?.default || storage;
+
+const persistConfig = {
+  key: 'root',
+  version: 1,
+  storage: resolvedStorage,
+}
+
+//abb mere ko yaha pe rootReducer leke aana hai,combineReducers ke through,toh abb combineReducers() ke andar ek object pass karte hai{} jaise auth & job
+const rootReducer=combineReducers({
+    auth:authSlice,//auth store me loading naam ka state hai(auth slice me)  [auth me authSlice aayega]
+    job: jobSlice, //abb jobSlice ko provide karo apne store me   [job ke andar jobSlice]                 [abb mere ko get karni hai saari Jobs]
+})
+
+const persistedReducer = persistReducer(persistConfig, rootReducer)
+
+// npm i redux-persist => baar baar data refresh ho jaa raha hai(agar back jaate hai toh,ya fir se login karte hai to), to isko thik karne
+// ke liye apne store ko persist kar dunga
+
+
 const store=configureStore({// configStore() => ka simple kaam hai,aapke jo bhi slice hai,usko yaha pe connect karna,
-    reducer:{
-        auth:authSlice,//auth store me loading naam ka state hai(auth slice me)
-    }
+    reducer: persistedReducer,
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware({
+            serializableCheck: {
+                ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
+            },
+        }),
 });
+
 export default store;
 
 //abb apne auth slice ko apne store me connect kar sakte hai(ham apne slice ko store me connect karte hai through configureStore())

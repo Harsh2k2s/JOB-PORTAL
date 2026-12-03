@@ -1,7 +1,8 @@
 //yaha mai job wala logic likhunga(jo job ham post karne wale hai)
-const jobModel=require('../models/job_model');//iss companyModel ke basis pe hamlog company create karenge
-const bcrypt=require('bcrypt');
-const jwt=require('jsonwebtoken');
+const mongoose = require('mongoose');
+const jobModel=require('../models/job_model.js');//iss companyModel ke basis pe hamlog company create karenge
+const companyModel = require('../models/company_model.js');
+
 
 module.exports.PostJob=async function(req,res){//admin  post karega job
     try{
@@ -13,10 +14,54 @@ module.exports.PostJob=async function(req,res){//admin  post karega job
                 success:false
             })     
         }
+        // Validate company ID
+        if (!mongoose.Types.ObjectId.isValid(companyId)) {
+            return res.status(400).json({
+                message: "Invalid company ID",
+                success: false
+            });
+        }
+
+        // Company ownership check
+        const company = await companyModel.findOne({
+            _id: companyId,
+            userId: userId
+        });
+
+        if (!company) {
+            return res.status(403).json({
+                message: "You cannot post a job for this company",
+                success: false
+            });
+        }
+
+        if (typeof requirements !== "string" && !Array.isArray(requirements)) {
+            return res.status(400).json({
+                message: "Requirements must be a string or array",
+                success: false
+            });
+        }
+
+        const formattedRequirements = (
+            Array.isArray(requirements)
+                ? requirements
+                : requirements.split(",")
+            )
+            .map(item => String(item).trim())
+            .filter(Boolean);
+
+        if (formattedRequirements.length === 0) {
+            return res.status(400).json({
+                message: "At least one requirement is required",
+                success: false
+            });
+        }
+
+        // Ab job create hoga
         const job=await jobModel.create({
             title,
             description,
-            requirements: requirements.split(","),   //jo aapka requirments aa raha hai,wo to string hoga,usko split kar denge , se
+            requirements: formattedRequirements,   //jo aapka requirments aa raha hai,wo to string hoga,usko split kar denge , se
             salary: salary,
             location,
             jobType,
@@ -32,7 +77,11 @@ module.exports.PostJob=async function(req,res){//admin  post karega job
         })
     }
     catch(error){
-        console.log(error);
+        console.error("PostJob Error:", error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }//ye to job creation tha (admin job post karega)
 
@@ -50,7 +99,7 @@ module.exports.getAllJobs=async function(req,res){ //student ke liye jobs
             path:"company"//ek to path pass karna hota hao object ke andar(mere ko companyModel me jana hai)
         }).sort({createdAt:-1});//mujhe company ka id nahi,company ka pura information chahiye(isliye populate use kar rahe hai)
         //or jab ye query isme de dunga, tab check karunga ki kya iss query se related jobs hai kya jobModel(khand) me
-        if(!jobs){
+        if(jobs.length === 0){
             return res.status(404).json({
                 message:'Jobs not found',
                 success:false
@@ -64,6 +113,10 @@ module.exports.getAllJobs=async function(req,res){ //student ke liye jobs
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 
@@ -71,7 +124,12 @@ module.exports.getAllJobs=async function(req,res){ //student ke liye jobs
 module.exports.getJobById=async function(req,res){//student ke liye jobs
     try{
         const jobId=req.params.id;//sabse pahle uss job ki id leni hai,job ki id kaha se milegi req.params.id se(means frontend me id bhejenge wo id)
-        const job=await jobModel.findById(jobId);//iss jobId se iss job ko dhundhunga
+        const job=await jobModel.findById(jobId).populate({ //iss jobId se iss job(application) ko dhundhunga [Ab job/application(iss jobId)
+            // ke saath hi application ke andar applicant ki details(id) bhi milegi, populate karne se.]
+            //populate ek method hai,toh iske andar object pass karenge
+            path:"applications" //object me ek toh path dena hota hai,ki kon se path ko tum populate karna chahte ho(toh path apna kon sa hoga:applications),kuonki applications ke andar applicant chahiye(ki kis-kis user/applicant ne iss job/application ko apply kiya hai)
+
+        });
         if(!job){//agar job nahi milti hai to
             return res.status(404).json({
                 message:'Jobs not found',
@@ -85,6 +143,10 @@ module.exports.getJobById=async function(req,res){//student ke liye jobs
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }//ye jobs ho gaya student ke liye
 
@@ -93,7 +155,7 @@ module.exports.getAdminJobs=async function(req,res){ //admin kitne job create ki
     try{
         const adminId=req.id;//admin ki id leke aaunga,frontend se req.id ke through
         const jobs=await jobModel.find({created_by:adminId});//to jo bhi loggedin admin(recruiter) hoga,uske duara created jobs yaha aa jaayega uske id(adminId) ke through
-        if(!jobs){//agar iss adminId ke duara koi job created nahi hua,to koi job nahi milega
+        if(jobs.length === 0){//agar iss adminId ke duara koi job created nahi hua,to koi job nahi milega
              return res.status(404).json({
                 message:'Jobs not found',
                 success:false
@@ -106,6 +168,10 @@ module.exports.getAdminJobs=async function(req,res){ //admin kitne job create ki
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }  
 //or in sab ka route bhi provide kara dete hai

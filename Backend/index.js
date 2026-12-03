@@ -20,7 +20,7 @@ app.use(express.urlencoded({ extended: true }));//HTML form se aane wale data ko
 
 app.use(cookieParser());
 const corsOptions={//yaha coesOptions banayenge
-    origin: ['http://localhost:5173', 'http://localhost:5174'],//sabse pahle yaha origin daalenge (origin apna hoga=>jo ham frontend build karenge wo real twite use karenge)
+    origin:'http://localhost:5173', //sabse pahle yaha origin daalenge (origin apna hoga=>jo ham frontend build karenge wo real twite use karenge)
     credentials: true
 }
 app.use(cors(corsOptions));//uske baad hamne cors jo laaya tha uske andar corsOptions daal denge

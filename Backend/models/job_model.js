@@ -53,4 +53,4 @@ const jobSchema=mongoose.Schema({//  [mongoose.Schema(),se ham schema banate hai
     ]//isme jitni sari user apply karega wo ek application create hoga,uss application ki id ko yaha rakhunga
 },{timestamps:true});  //ye job ki schema hai (isse abb job model create karenge)
 
-module.exports=mongoose.model('job',jobSchema);//iss job model ko create kiye hai,iss jobSchema ki help se & isko export kar diya
+module.exports=mongoose.model('Job',jobSchema);//iss job model ko create kiye hai,iss jobSchema ki help se & isko export kar diya

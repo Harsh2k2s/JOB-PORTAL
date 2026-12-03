@@ -1,102 +1,112 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Avatar, AvatarImage } from "../ui/avatar";
-import { Button } from "../ui/button";
-import { LogOut, User2 } from 'lucide-react';
-import {useDispatch, useSelector } from 'react-redux';
-import { setUser } from '@/redux/authSlice';
-import axios from 'axios';
-import { USER_API_END_POINT } from '@/utils/constant';
-import { toast } from 'sonner';
+import {Link, useNavigate} from "react-router-dom"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar"
+import { Button } from "../ui/button"
+import { LogOut, User2 } from "lucide-react"
+import {useDispatch,  useSelector } from "react-redux"
+import axios from 'axios'
+import { USER_API_END_POINT } from '@/utils/constant'
+import { setUser } from '@/redux/authSlice'
+import { toast } from 'sonner'
 
 const Navbar = () => {
-  //const user = true;
-  const {user}=useSelector(store=>store.auth);//(user ko leke aao)user ko destructure karunga, useSelector store se(store me jaaunga,store ke andar apne pass auth hai,uske andar se isko mai destructure kar lunga)
-  // 👇 Yeh line add karein
-  console.log("Navbar ke andar user ki state:", user);
+  //const user=false; //agar user nahi hoga uss case me (2 button dikhai dega login or Signup) & agar user hoga toh avatar image dikhega
+  const { user } = useSelector((store) => store.auth); //Redux store se user state nikal lein
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Logout handler function
-  const logoutHandler = async () => {
-    try {
-      const res = await axios.get(`${USER_API_END_POINT}/logout`, {
-        withCredentials: true
-      });
-      if (res.data.success) {
-        dispatch(setUser(null));
-        navigate("/");
-        toast.success(res.data.message);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.response?.data?.message || "Logout failed");
+  const logoutHandler = async () => {  //yaha pe mai logout ke liye function bana raha hu(user ko logout karne ke liye)
+        try {
+            const res = await axios.get(`${USER_API_END_POINT}/logout`, { withCredentials: true });//iske andar mai API call logout karne wala hu,toh isko async bana do
+            if (res.data.success) {//uske baad yaha pe mujhko ek response milega,agar ye hota hai true, toh uss case me
+                dispatch(setUser(null));//mujhe sabse pahle dispatch karna hai [dispatch kya karunga,ki jaise hi user logout karega toh make sure rahe ki user null ho jana chahiye]
+                navigate("/");//or logout karne ke baad mujhe navigate kar jana hai Home page par("/")
+                toast.success(res.data.message);//uske baad yaha pe toast dikhana hai
+            }
+        } catch (error) {//koi error rah jata hai,toh error print kar do
+            console.log(error);
+            toast.error(error.response.data.message);
+        }
     }
-  };
   return (
-    <div className='bg-white'>
-      <div className='flex items-center justify-between mx-auto max-w-7xl h-16 px-4'>
-        <div>
-          <h1 className='text-2xl font-bold'>
-            Job<span className='text-[#F83002]'>Portal</span>
-          </h1>
-        </div>
-        <div className='flex items-center gap-12'>
-          <ul className='flex font-medium items-center gap-5'>
-            <li><Link to="/">Home</Link></li>  {/*agar koi Home pe click karega toh wo '/' route pe chala jaayega(aur '/' route pe hamara Home page hai) */}
-            <li><Link to="/jobs">Jobs</Link></li>
-            <li><Link to="/browse">Browse</Link></li>{/*agar koi Browse link pe click karega toh wo '/browse' route pe chala jaayega(aur '/browse' route pe hamara Browse page hai) */}
-          </ul>
-          {
-            user ? (  // 👈 Yahan sirf 'user' ya 'user?._id' likhein
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Avatar className="cursor-pointer">
-                    <AvatarImage src={user?.profile?.profilePhoto || "https://github.com/shadcn.png"} alt="profile photo" />
-                  </Avatar>
-                </PopoverTrigger>
-                <PopoverContent className="w-80">
-                  <div>
-                    <div className='flex gap-2 items-center'>
-                      <Avatar className="cursor-pointer">
-                        <AvatarImage src={user?.profile?.profilePhoto || "https://github.com/shadcn.png"} alt="profile photo" />
-                      </Avatar>
-                      <div>
-                        <h4 className='font-medium'>{user?.fullname}</h4>
-                        <p className='text-sm text-muted-foreground'>{user?.profile?.bio || user?.role}</p>
-                      </div>
+    <div className="bg-white">
+      <div className="flex items-center justify-between mx-auto max-w-7xl h-16">
+          <div>
+            <h1 className="text-2xl font-bold">Job<span className="text-[#F83002]">Portal</span></h1>
+          </div>{/*ye toh ho gaya apna left part */}
+
+          <div className="flex items-center gap-12"> {/*uske baad mujhe ek div aur use karna hai for right part(of our navbar) */}
+            <ul className="flex font-medium items-center gap-5">
+              {
+                  user && user.role === 'recruiter' ? (
+                    <>
+                        <li><Link to="/admin/companies">Companies</Link></li>
+                        <li><Link to="/admin/jobs">Jobs</Link></li>
+                    </>
+                  ) : (
+                    <>
+                        <li><Link to="/">Home</Link></li>
+                        <li><Link to="/jobs">Jobs</Link></li>
+                        <li><Link to="/browse">Browse</Link></li>
+                    </>
+                  )        
+              }
+            </ul>
+            { //agar aapke pass user nahi hota hai 2 button dikhai denge signup & Login ka
+                !user ? (
+                    <div className="flex items-center gap-2">
+                      <Link to="/login"><Button variant="outline">Login</Button></Link>
+                      <Link to="/signup"><Button className="bg-[#6A38C2] hover:bg-[#310380]">Signup</Button></Link>
                     </div>
-                    <div className='flex flex-col my-2 text-gray-600'>
-                      <div className='flex w-fit items-center gap-2 cursor-pointer'>
-                        <User2 />
-                        <Button variant="link" className="border-none shadow-none outline-none focus-visible:ring-0">
-                          <Link to='/profile'>View Profile</Link>  {/*view profile wale button ko bhej denge '/profile' wale route pe*/}
-                        </Button>
-                      </div>
-                      <div className='flex w-fit items-center gap-2 cursor-pointer'>
-                        <LogOut />
-                        <Button onClick={logoutHandler} variant="link" className="focus-visible:ring-0">
-                          Logout
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            
-            ) :(
-                <div className='flex items-center gap-2'>
-                  <Link to="/login"><Button variant="outline">Login</Button></Link>
-                  <Link to="/signup">
-                    <Button className="bg-[#6A38C2] hover:bg-[#5b2ca8]">Signup</Button>
-                  </Link>
-                </div>
-              )
-          }
-        </div>
+                ) : (  //agar user hai to ye avatar dikha do(popover wala)
+                    <Popover >
+                      <PopoverTrigger asChild>
+                        <Avatar className="cursor-pointer">
+                          <AvatarImage src={user?.profile?.profilePhoto || "https://github.com/shadcn.png"} alt="@shadcn"/>
+                          <AvatarFallback className="bg-[#6A38C2] text-white font-medium">
+                              {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
+                          </AvatarFallback>
+                        </Avatar>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-80 z-50 bg-white shadow-md border">
+                        <div>
+                            <div className="flex gap-4 items-center">
+                                <Avatar className="cursor-pointer">
+                                  <AvatarImage src={user?.profile?.profilePhoto || "https://github.com/shadcn.png"} alt="@shadcn"/>
+                                  <AvatarFallback className="bg-[#6A38C2] text-white font-medium">
+                                      {user?.fullname ? user.fullname.charAt(0).toUpperCase() : "U"}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                  <h4 className="font-medium">{user?.fullname}</h4>
+                                  <p className="text-sm text-muted-foreground">{user?.profile?.bio || "Welcome to Job Portal"}</p>   {/*user ke, profile ke andar hai bio (user ka bio) */}
+                                </div>
+                            </div>
+                            <div className="flex flex-col my-2 text-gray-600 pt-3 mt-3 border border-gray-100">
+                              <div className="flex w-fit items-center gap-2 cursor-pointer">
+                                <User2 className="w-4 h-4" />
+                                <Button variant="link" className="p-0 h-auto text-gray-600">
+                                  <Link to="/profile">View Profile</Link>
+                                </Button>
+                              </div>
+                              <div className="flex w-fit items-center gap-2 cursor-pointer mt-2">
+                                <LogOut className="w-4 h-4" />
+                                <Button onClick={logoutHandler} variant="link" className="p-0 h-auto text-gray-600">Logout</Button>
+                              </div>
+                            </div>  
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                )
+            }    
+          </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar
+//iss navbar ko apne App.jsx ke andar daalna(import karna hoga) hai
+
+
+

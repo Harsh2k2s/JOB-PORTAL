@@ -13,10 +13,10 @@ const isAuthenticated=async function(req,res,next){//means agar ye user authenti
         }
         //agar token exist karta hai to mai isse decode karunga(iss token ko ki,ye user kon hai,jiska ye token hai jo req ke sath aaya hai)
         const decode=jwt.verify(token,process.env.SECRET_KEY);//iss secret key ke basis pe iss token ko decode karke pata karo ye kon hai
-        if(!decode){//agar decode nahi ho pata hai,to error return kara do
+        if(!decode || !decode.userId){//agar decode nahi ho pata hai,to error return kara do
             return res.status(401).json({
                 message:'Invalid token',
-                success:false
+                success:false,
             });
         }
         //agar uske baad decode ho jaati hai(token),to uske baad aapko usme kuchh information milti hai[means ham cookie set 
@@ -25,7 +25,11 @@ const isAuthenticated=async function(req,res,next){//means agar ye user authenti
         next();//agar ye chize proper chalti hai(means user authenticated hai to)=> next me updateProfile function chala do
     }
     catch(error){
-        console.log(error);
+        console.error("JWT verification error:", error.name, error.message);
+        return res.status(401).json({
+            message: "Invalid or expired token",
+            success: false
+        });
     }
 }
 

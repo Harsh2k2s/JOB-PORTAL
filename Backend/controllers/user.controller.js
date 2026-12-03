@@ -3,6 +3,8 @@
 const userModel=require('../models/user_model');
 const bcrypt=require('bcrypt');
 const jwt=require('jsonwebtoken');
+const getDataUri = require("../utils/datauri");
+const cloudinary= require("../utils/cloudinary");
 //user create(register) karane ke liye ye logic hai
 module.exports.register=async function(req,res){ //means register route par jaayega to ye function chalega(means user create/register hoga)
     try{
@@ -13,6 +15,10 @@ module.exports.register=async function(req,res){ //means register route par jaay
                 success:false //means hamara sabkuchh nahi aaya to ye code abb nahi chalega 
             });
         }//abb sabse pahle mujhe ye check karna hai,ki jab register karne aa raha hai user,to kahi uss email id se user already exist to nahi karta hai na
+        //yaha pe bhi cloudinary import kar lete hai
+        const file=req.file;//toh sabse pahle aapko yaha file milegi,file kaise milegi => req.file se aapko file mil jaayegi
+        const fileUri=getDataUri(file);//abb file milne ke baad, jab file mil jaayegi toh ham kya karenge const fileUri lenge getDataUri se aapko mil jaayega, & iske andar mai file bhej dunga getDataUri ke andar
+        const cloudResponse=await cloudinary.uploader.upload(fileUri.content);//& uske baad yaha pe const cloudResponse aapko milega,& yaha pe await lagao & iske andar mai fileUri.content daal dunga
         const user=await userModel.findOne({email});//agar iss email se already created(registered) hai user
         if(user){//agar user mil jaata hai,iss email se (already registerd user iss email se)
             return res.status(404).json({
@@ -28,8 +34,8 @@ module.exports.register=async function(req,res){ //means register route par jaay
             phoneNumber,
             password: hashedPassword,
             role,
-            profile: {
-                profilePhoto: "" // Database mein photo URL save kar rahe hain
+            profile: {//agar mujhe user mil jaayega, uske baad mai profile me jaaunga,& profile ke andar hi profilePhoto hoga,iske andar mai set kar dunga => cloudResponse.secure_url
+                profilePhoto: cloudResponse.secure_url, // Database mein photo URL save kar rahe hain
             }
         });
         //jab bhi account create ho jata hai,to ye message print kara do
@@ -40,6 +46,10 @@ module.exports.register=async function(req,res){ //means register route par jaay
     }
     catch(error){//agar phir bhi user ka Account create nahi hua to error print kar do
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 
 }
@@ -94,7 +104,7 @@ module.exports.login=async function(req,res){ //means login route par jaayega to
         }//itna chiz mai bhejunga (to iss user ko ye sab bhej dunga jab bhi ye login karega)
 
         //iss token ko cookie set kiye hai (means iss token ko cookie ke liye store karunga) ,200 => kyonki success hua hai login
-        return res.status(200).cookie("token",token, {maxAge:1*24*60*60*1000, httpsOnly:true, sameSite:'strict'}).json({
+        return res.status(200).cookie("token",token, {maxAge:1*24*60*60*1000, httpOnly:true, sameSite:'strict'}).json({
             message:`welcome back ${user.fullname}`,//ye jo user hai(iss email ka user jisko hamne login kiya hai,uska fullname)
             user, //(to iss user ko ye sab bhej dunga jab bhi ye login karega)
             success:true//login ho gaya
@@ -102,6 +112,10 @@ module.exports.login=async function(req,res){ //means login route par jaayega to
     }
     catch(error){//agar koi error aa jata hai login karte time to uss error ko print kar do
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 // 1 sec=1000mlsec
@@ -137,6 +151,10 @@ module.exports.getUserProfile = async function(req, res) {
         });
     } catch (error) {
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 };
 
@@ -145,7 +163,16 @@ module.exports.updateProfile=async function(req,res){
     try{
         const {fullname,email,phoneNumber,bio,skills}=req.body;//aapko ye sab data milega req.body se
         const file=req.file;//yaha aapko file bhi milegi
-
+        //cloudinary aayega idhar(resume update karane ke liye)
+        let cloudResponse = null;
+        if (file){
+            const fileUri=getDataUri(file);//getDataUri() function ko call kar lenge yaha pe & iske andar wo file bhej dunga  [matlab ye function hai isko mai call kar raha hu & yaha pe kuchh argument bhej raha hu e.g. file]
+            cloudResponse=await cloudinary.uploader.upload(fileUri.content, { //yaha pe ek cloudResponse aayega cloudinary se(& iske andar mere pass content milegi)  [iske andar jo bhi fileUri hai wo daal dena hai, uploader.upload ke andar]
+                resource_type: "raw",
+                access_mode: "public",
+            });
+        }
+        
         //iske baad apna jo skills hoga wo ek string format me hoga, to usko array me convert karna hoga
 
         //& jo bhi file milegi(req.file se) usko mai yaha par setup karunga [cloudinary aayega idhar]
@@ -163,12 +190,27 @@ module.exports.updateProfile=async function(req,res){
             })
         }
         //updating data  [means abb update kar sakte user ke in data ko]
-        if(fullname) user.fullname=fullname
-        if(email) user.email=email   //agar email aata hai update karne ke liye to user naya jo banega update hone ke baad usme ye naya email daal do
-        if(phoneNumber) user.phoneNumber=phoneNumber//uss user ka phoneNumber(jiska ye user_id hai,jisse ham update karna chah rahe hai),usme ye phoneNumber daal do
-        if(bio)user.profile.bio=bio
-        if(skills)user.profile.skills=skillsArray//uss user ke skills me ye saare skills daal do(jo array ke andar saare skills ke items hai ubko)
-        //resume comes here later
+        if(fullname) user.fullname=fullname;
+        //agar email aata hai update karne ke liye to user naya jo banega update hone ke baad usme ye naya email daal do
+        if (email && email !== user.email) {
+            const existingUser = await userModel.findOne({ email });
+            if (existingUser) {
+                return res.status(400).json({
+                    message: "Email already exists",
+                    success: false
+                });
+            }
+            user.email = email;
+        }
+        if(phoneNumber) user.phoneNumber=phoneNumber;//uss user ka phoneNumber(jiska ye user_id hai,jisse ham update karna chah rahe hai),usme ye phoneNumber daal do
+        if(bio)user.profile.bio=bio;
+        if(skills)user.profile.skills=skillsArray;//uss user ke skills me ye saare skills daal do(jo array ke andar saare skills ke items hai ubko)
+        //resume comes here later:   [jab bhi tum update karne jaaoge toh yaha pe ek check lagaoge,jaha pr resume aayega]
+        if(cloudResponse && file){//agar cloudResponse exist karta hai toh, (uss case me mere ko kya karna hai, user.profile & .resume uska,usme kya karna hai cloudResponse.secure_url ye daal dena hai)
+            user.profile.resume=cloudResponse.secure_url; //save the cloudinary url [matlab resume ka url or jo live link hoga wo yaha set ho jaayega resume ke andar]
+            //& yaha pe original file name bhi rakhna hai mujhe (uss resume ka)  [ye kaha se milega tumko,file ke andar .originalname]
+            user.profile.resumeOriginalName = file.originalname; //Save the original file name
+        }
 
         await user.save();
 
@@ -189,5 +231,9 @@ module.exports.updateProfile=async function(req,res){
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }

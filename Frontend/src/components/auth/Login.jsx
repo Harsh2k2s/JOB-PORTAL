@@ -1,7 +1,6 @@
-
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import Navbar from "../ui/shared/Navbar"
+import Navbar from "../shared/Navbar";
 import { Input } from "../ui/input"
 import { Button } from "@/components/ui/button" 
 import { Link, useNavigate } from "react-router-dom"
@@ -21,14 +20,15 @@ const Login = () => {
           role: "",
     })//ye sara data mujko get karna hai (jab user form fill karega)
     //useSelector hook ka kaam hota hai data ko dikhana,(useSelector ka kaam hai,store pe jana,store se state ke data ko leke aana)
-    const {loading}=useSelector(store=>store.auth);//abb apne pass loading aa jaayega(useSelector ke through),abb isko use kar lunga (useSelector state ke data ko show karane ka kaam karta hai)
+    const {loading}=useSelector((store)=>store.auth);//abb apne pass loading aa jaayega(useSelector ke through),abb isko use kar lunga (useSelector state ke data ko show karane ka kaam karta hai)
     //useSelector yaha se store ke pass pahuchta hai,store ke pass jo ye jo store hai(auth store) in ko bula leta hai,toh store mere console par aa jaayenge(store me)
   //console.log(store.auth); => iska matlab ye auth Store tak pahuch chuka hai(auth Store se hamara auth slice ke andar jo state para hai waha tak pahuch jaaye uske liye .auth)
-    const navigate=useNavigate();//abb jo maine action(store ke andar slice me jo action) banaya tha usko dispatch kar dunga
+    //abb jo maine action(store ke andar slice me jo action) banaya tha usko dispatch kar dunga
     //useDispatch ka kaam hai,jo bhi aapne reducer ke andar jo bhi hamare actions banaye hai,unko trigger karne ka kaam karega(e.g increment or decrement action ko trigger karne ka kaam)
     const dispatch=useDispatch();//mai chahta hu login page par login kare,toh jab tak login nahi ho jaayega  tabtak ye loading(state) chalta rahe(toh loading mujko chahiye jab tak login nahi ho jaaye)
+    const navigate=useNavigate();
     const changeEventHandler=(e)=>{ // (e)=> yaha event recieve hoga (jo bhi input field me change hoga usko get karna hai)
-      setInput({...input,[e.target.name]:e.target.value});//ye jo bhi initial input rahega wo to rahega hi,but change karna hai(e.target.name ko e.target.value se) input filed ka jo value (data) fill kar rahe hai usse
+      setInput({...input,[e.target.name]:e.target.value});//ye jo bhi initial input rahega wo to rahega hi,but change karna hai(e.target.name ko e.target.value से) input filed ka jo value (data) fill kar rahe hai usse
     };//ye function tab call hoga jab user input field me kuch type karega
     
     //yaha pe ek event (e) receive karo, and jab bhi form ko submit karne jaaoge to e.preventDefault() kar dena
@@ -43,9 +43,11 @@ const Login = () => {
               },
               withCredentials: true
           });
-          console.log("Login Response:", res.data); // 👈 Yeh line add karein
           if (res.data.success) {//agar ye true hota hai, to[res.data ke andar aapko success milega wo]
+              console.log("Login User Data:", res.data.user); // Check karein ki ye undefined toh nahi
               dispatch(setUser(res.data.user));//toh user state me user aa jaayega
+              // (Optional extra safety) LocalStorage mein bhi save kar lein
+              localStorage.setItem("user", JSON.stringify(res.data.user));
               navigate("/");//kaha pe navigate karna hai(ek baar login hone ke baad Home page('/') pe bhej dunga)
               toast.success(res.data.message);//& yaha pe message display kar dunga uska
           }
@@ -107,7 +109,7 @@ const Login = () => {
               
           </div>
           {//loading(state) jab true hoga, toh uss case me mujhe use kar lena hai button,aur iss button ke andar mai ek loader use karunga,aur uss 
-            loading? <Button className="w-full my=4"><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Please wait</Button> :  <Button type="submit" className="w-full my-4 bg-black text-white hover:bg-gray-800">Login</Button>
+            loading? <Button className="w-full my-4"><Loader2 className="mr-2 h-4 w-4 animate-spin"/>Please wait</Button> :  <Button type="submit" className="w-full my-4 bg-black text-white hover:bg-gray-800">Login</Button>
           }
           <span className="text-sm">Don't have an account? <Link to="/signup" className="text-blue-600">Sign up</Link></span>
         </form>

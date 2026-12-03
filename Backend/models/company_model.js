@@ -21,7 +21,7 @@ const companySchema=mongoose.Schema({
     },
     userId: { //yaha userId (jo company register kar rahe ho wo kis user ne company create kiya hai)
         type:mongoose.Schema.Types.ObjectId,
-        ref: 'user',  //ye objectId user model se liye hai(matlab iss user ka ObjectId)
+        ref: 'User',  //ye objectId user model se liye hai(matlab iss user ka ObjectId)
         required: true
     }
 },{timestamps:true})//or yaha par timestamps:true kar do

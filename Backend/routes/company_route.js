@@ -1,6 +1,6 @@
 const express=require('express');
 const isAuthenticated = require('../middlewares/isAuthenticated');
-const { registerCompany, getCompany, getCompanyById, updateCompany } = require('../controllers/company.controller');
+const { registerCompany, getCompany, getCompanyById, updateCompany } = require('../controllers/company.controller.js');
 const router = express.Router(); //hamme Router milta hai express ke andar se
 
 

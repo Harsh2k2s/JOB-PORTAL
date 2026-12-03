@@ -1,7 +1,7 @@
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
-import Navbar from "../ui/shared/Navbar"
+import Navbar from "../shared/Navbar"
 import { Input } from "../ui/input"
 import { Button } from "@/components/ui/button" 
 import { Link, useNavigate } from "react-router-dom"
@@ -61,7 +61,9 @@ const Signup = () => {
     }
     catch(error){
       console.log(error);
-      toast.error(error.response.data.message);
+      toast.error(
+        error.response?.data?.message || "Something went wrong"
+      );
     }
     finally{//agar try & catch kuchh nahi chala toh loading false(means loading band) kara dunga  [agar signup nahi hua toh]
         dispatch(setLoading(false));

@@ -1,13 +1,14 @@
+import useGetAllJobs from "@/hooks/useGetAllJobs"
 import CategoryCarousel from "./CategoryCarousel"
 import Footer from "./Footer"
 import HeroSection from "./HeroSection"
 import LatestJobs from "./LatestJobs"
-import Navbar from "./ui/shared/Navbar"
 
 const Home = () => {
+  useGetAllJobs();//yaha call kar do jiisse sari jobs Home page par aa jaayegi  [toh Home par Latest Jobs me saari jobs(allJobs) ko display karana hai]
   return (
     <div>
-      <Navbar/>
+      
       <HeroSection/>
       <CategoryCarousel/>
       <LatestJobs/>

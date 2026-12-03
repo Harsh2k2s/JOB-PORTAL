@@ -16,7 +16,10 @@ module.exports.registerCompany=async function(req,res){//company create(register
                 success:false
             });
         }
-        let company=await companyModel.findOne({name:companyName});//ham company model me iss company ko find karenge uss company ke naam se ki company registered/created hai ya nahi
+        let company=await companyModel.findOne({
+            name:companyName,
+            userId: req.id
+        });//ham company model me iss company ko find karenge uss company ke naam se ki company registered/created hai ya nahi
         if(company){//agar ye company already created hai, to fir se iss company ko fir se create nahi karni hai
             return res.status(400).json({
                 message:'You can not register same company',
@@ -30,11 +33,15 @@ module.exports.registerCompany=async function(req,res){//company create(register
         return res.status(201).json({//agar user create(registered) ho gaya to uska status(201) hota hai
             message:'Company registered successfully.',
             company,//yaha par wo company return kar dunga(means iss company ko create hone ke baad print kar dunga)
-            success:false
+            success:true
         })
     }
     catch(error){//agar phir bhi company ka account create(register) nahi hua to error print kar do
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 
@@ -46,19 +53,23 @@ module.exports.getCompany=async function(req,res){
         const companies=await companyModel.find({userId});//yaha pe sari companies aa jaayengi(jab bhi mai find karunga to)
         // [ye userId se isliye mai company find kar raha hu,kyonki yaha pe jo logged in user hoga to usne jo-jo companies
         // create hogi wahi companies chahiye na]
-        if(!companies){
-            return res.status(401).json({
+        if(companies.length === 0){
+            return res.status(404).json({
                 message:'Companies not found',
                 success:false
             })
         }
-        return res.status(201).json({
+        return res.status(200).json({
             companies,//jo loggedin user hoga uski sari companies(created companies) aa jaayengi(uss user ki id ke duara)
             success:true
         })
     }//ye to ho gaya sari company return ho rahi hai, uss user ki(jo loggedin user hai,uski id ke through find kar rahe hai sari companies)
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 
@@ -66,9 +77,11 @@ module.exports.getCompany=async function(req,res){
 module.exports.getCompanyById=async function(req,res){
     try{
         const companyId=req.params.id;//params se recieve karunga uss company ki id[]
-        const company=await companyModel.findById(companyId);//companyId ke through uss company ko dhundhenge
+        const company=await companyModel.findOne({
+            _id: companyId,   //companyId ke through uss company ko dhundhenge
+        });
         if(!company){
-            return res.status(401).json({
+            return res.status(404).json({
                 message:'Companies not found',
                 success:false
             })
@@ -81,6 +94,10 @@ module.exports.getCompanyById=async function(req,res){
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 
@@ -95,7 +112,17 @@ module.exports.updateCompany=async function(req,res){
 
         const updatedData={name,description,website,location};
 
-        const company=await companyModel.findByIdAndUpdate(req.params.id,updatedData,{ new: true});//ek baar company dhundh lunga uski id se(jis company ko update karna hai),fir usse update kar dunga iss updatedData se
+        const company=await companyModel.findOneAndUpdate(//ek baar company dhundh lunga uski id se(jis company ko update karna hai),fir usse update kar dunga iss updatedData se
+            {
+                _id: req.params.id,
+                userId: req.id
+            },
+            updatedData,
+            {
+                new: true,
+                runValidators: true
+            }
+        );
         if(!company){//agar kuchh error/undefined aa gaya update hone me(kuchh data nahi mila)
             return res.status(404).json({
                 message:'Company not found',
@@ -111,5 +138,9 @@ module.exports.updateCompany=async function(req,res){
     }
     catch(error){
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
