@@ -27,6 +27,7 @@ const normalizedClientUrl = process.env.CLIENT_URL
 
 const allowedOrigins = [
   'http://localhost:5173',
+  'https://job-portal-eight-kohl.vercel.app',
   normalizedClientUrl,
 ].filter(Boolean);
 
