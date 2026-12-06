@@ -7,10 +7,12 @@ import AppliedJobTable from "./AppliedJobTable"
 import { useState } from "react"
 import UpdateProfileDialogue from "./UpdateProfileDialogue"
 import { useSelector } from "react-redux"
+import useGetAppliedJobs from "@/hooks/useGetAppliedJobs"
 
 //const skills=["Html", "Css", "Javascript", "Reactjs"] //yaha pe mai ek skills array[] bana leta hu(ye apni kuchh skills ho gayi,toh issi skills ko use karte hue yaha pe niche mai skilss ko display karunga)
 
 const Profile = () => {
+  useGetAppliedJobs();
   const [open,setOpen]=useState(false);//initially isse(iss open state ko) false rakhenge, (kyonki initially koi bhi chiz open nahi hoga)
   //profile ke andar ke sabhi chizo ko dynamic karna hai(change karne ke liye,profile page ko dynamically),toh iske liye, yaha pe mujhko user chahiye,kaha se chahiye useSelector se store se
   const {user}=useSelector(store=>store.auth);//iss user ke andar sab kuchh mil jaayega  [matlab store ke andar se user le liye toh user ka sabkuchh mil jaayega]

@@ -5,6 +5,7 @@ import Home from './components/Home'
 import Jobs from './components/Jobs'
 import Browse from './components/Browse'
 import Profile from './components/Profile'
+import Companies from './components/admin/Companies'
 import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { setUser } from '@/redux/authSlice'
@@ -12,6 +13,13 @@ import axios from 'axios'
 import { USER_API_END_POINT } from '@/utils/constant'
 import Navbar from './components/shared/Navbar'
 import JobDescription from './components/jobDescription'
+import CompanyCreate from './components/admin/CompanyCreate'
+import CompanySetup from './components/admin/CompanySetup'
+import AdminJobs from './components/admin/AdminJobs'
+import PostJob from './components/admin/PostJob'
+import Applicants from './components/admin/Applicants'
+import ProtectedRoute from './components/admin/ProtectedRoute'
+
 
 // 1. Create a Layout component that includes the Navbar and an Outlet for nested routes
 const Layout = () => {
@@ -60,7 +68,38 @@ const appRouter=createBrowserRouter([  // react-router-dom ko set up kar lenge  
       path: '/signup',
       element: <Signup/>
     },
-    
+    //ye sab pura client/user side ke liye tha(ki kon se route pe kon sa component/page hai)  =< ki kon se route pe jaayenge toh kon sa page khulega
+
+    //admin ke liye yaha se start hoga,  [ki admin kon se route pe jaayega toh kon sa page khulega(admin ko sirf do page ki jarurat hai Companies & Jobs),toh uske liye routes]
+    {
+      path: "/admin/companies", //The '/admin/companies' path renders the <Companies/> component.
+      element:<ProtectedRoute><Companies/></ProtectedRoute>
+       // '/admin/companies' path(route) par jaane par <Companies/> component(page) dikhega [iske liye mujhe ek Companies page banana parega,jo ham component folder ke andar banayenge]
+    },
+    {
+      path: "/admin/companies/create",   // iss => /admin/companies/create  route pe jane par CompanyCreate par chale jaayenge [jab new company button par click karenge toh ye route open hoga,jaha pe ham company create karenge]
+      element: <ProtectedRoute><CompanyCreate /></ProtectedRoute>
+    },
+    {
+      path: "/admin/companies/:id",   // iss => /admin/companies/:id  route pe jane par CompanySetup par chale jaayenge [jab continue par click karenge toh ye route open hoga,jaha pe ham company setup(update or change) karenge]
+      element: <ProtectedRoute><CompanySetup /></ProtectedRoute>
+    }, //company register hone par iss route pe chale jaayenge
+
+    {//ye Jobs wali route hai[jab koi iss route pe aayega toh Jobs page khulega,Jobs wale link ko click karne par]
+      path: "/admin/jobs",   // iss => /admin/companies/:id  route pe jane par CompanySetup par chale jaayenge [jab continue par click karenge toh ye route open hoga,jaha pe ham company setup(update or change) karenge]
+      element: <ProtectedRoute><AdminJobs /></ProtectedRoute>
+    }, 
+    {
+      path: "/admin/jobs/create",
+      element: <ProtectedRoute><PostJob /></ProtectedRoute>
+       // ya aapka job create component jo bhi naam rakhein
+    },//iss path('/admin/jobs/create') par koi aayega to ye PostJob page(job create/register karne ke liye) khulega)  [jab AdminJobs pe New Jobs button par click karega toh ye PostJob(create job) wala page khulega]
+    {
+      path: "/admin/jobs/:id/applicants",
+      element: <ProtectedRoute><Applicants /></ProtectedRoute>
+       // ya aapka job create component jo bhi naam rakhein
+    },//iss path('/admin/jobs/:id/applicants') par koi aayega to ye Applicant wala  page pe chala jaayega(aaplicants ko dekhne ke liye ki kis-kis applicant ne iss job ko apply kiya hai)
+   
 ])
 //abb ham chahte hai agar ham '/login' route par jaaye,to login page dikhe => iske liye (ham react-router-dom ko set kar lenge usse pahle)
 

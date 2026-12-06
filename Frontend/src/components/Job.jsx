@@ -22,7 +22,7 @@ const Job = ({job}) => { //yaha job get kar lo
         <div className="flex items-center gap-2 my-2">
             <Button>  {/*ek button lunga,aur uske andar company ka logo lunga,uske liye Avatar use karunga */}
                 <Avatar>
-                    <AvatarImage src="https://companieslogo.com/img/orig/BAC-e7995069.png?t=1720244490"/>
+                    <AvatarImage src={job?.company?.logo}/>
                 </Avatar>
             </Button>
             <div>

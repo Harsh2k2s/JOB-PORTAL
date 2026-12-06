@@ -139,9 +139,7 @@ module.exports.updateStatus = async function (req, res) {
     }
 
     // Find the application by ID
-    const application = await applicationModel.findByIdfindOne({
-        _id: applicationId
-    });
+    const application = await applicationModel.findById(applicationId);
     if (!application) {
       return res.status(404).json({
         message: 'Application not found',

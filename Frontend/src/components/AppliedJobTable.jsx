@@ -1,7 +1,9 @@
+import { useSelector } from "react-redux"
 import { Badge } from "./ui/badge"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "./ui/table"
 
 const AppliedJobTable = () => {
+  const {allAppliedJobs}=useSelector(store=>store.job);
   return (
     <div>
       <Table>
@@ -16,13 +18,20 @@ const AppliedJobTable = () => {
         </TableHeader>
         <TableBody> {/*TableBody ke andar mujhe wo saare jobs dikhane hai jitne bhi job maine apply kar rakhe hai */}
             {
-                [1,2,3,4].map((item,index)=>(
-                    <TableRow key={index}>
-                        <TableCell>17-07-2026</TableCell>  {/*TableCell ke andar wahi chiz aayega, matlab kon si date ko apply kiye the */}
-                        <TableCell>Frontend Developer</TableCell> {/*isme title aayega(matlab role kon sa tha) */}
-                        <TableCell>Google</TableCell> {/*yaha pe company kon si thi*/}
-                        <TableCell className="text-right"><Badge>Selected</Badge></TableCell> {/*iss Badge ke andar basically ye aayega ki selected ya fir rejected */}
+                 !allAppliedJobs || allAppliedJobs.length <= 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4}>You haven't applied any job yet.</TableCell>
                     </TableRow>
+                  ):(
+                     allAppliedJobs.map((appliedJob)=>(
+                      <TableRow key={appliedJob._id}>
+                          <TableCell>{appliedJob?.createdAt?.split("T")[0]}</TableCell>
+                          <TableCell>{appliedJob.job?.title}</TableCell>
+                          <TableCell>{appliedJob.job?.company?.name}</TableCell>
+                          <TableCell className="text-right"><Badge className={`${appliedJob?.status === "rejected" ? 'bg-red-400' : appliedJob.status === 'pending' ? 'bg-gray-400' : 'bg-green-400'}`}>{appliedJob.status.toUpperCase()}</Badge></TableCell>
+                        {/*iss Badge ke andar basically ye aayega ki selected ya fir rejected */}
+                      </TableRow>
+                     )
                 ))
             }
         </TableBody>

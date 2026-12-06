@@ -154,7 +154,10 @@ module.exports.getJobById=async function(req,res){//student ke liye jobs
 module.exports.getAdminJobs=async function(req,res){ //admin kitne job create kiya hai abhi tak
     try{
         const adminId=req.id;//admin ki id leke aaunga,frontend se req.id ke through
-        const jobs=await jobModel.find({created_by:adminId});//to jo bhi loggedin admin(recruiter) hoga,uske duara created jobs yaha aa jaayega uske id(adminId) ke through
+        const jobs=await jobModel.find({created_by:adminId}).populate({//to jo bhi loggedin admin(recruiter) hoga,uske duara created jobs yaha aa jaayega uske id(adminId) ke through
+            path:'company',
+            createdAt:-1
+        });//iss(getAdminJobs ye job hai) ke andar iss company_id ko populate karke iska sara data nikal sakte hai(toh path kya hoga copmpany)
         if(jobs.length === 0){//agar iss adminId ke duara koi job created nahi hua,to koi job nahi milega
              return res.status(404).json({
                 message:'Jobs not found',

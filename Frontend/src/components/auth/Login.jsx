@@ -1,10 +1,10 @@
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import Navbar from "../shared/Navbar";
+
 import { Input } from "../ui/input"
 import { Button } from "@/components/ui/button" 
 import { Link, useNavigate } from "react-router-dom"
-import  { useState } from 'react';
+import  { useEffect, useState } from 'react';
 import axios from "axios"
 import { USER_API_END_POINT } from "@/utils/constant"
 import { toast } from "sonner"
@@ -20,7 +20,7 @@ const Login = () => {
           role: "",
     })//ye sara data mujko get karna hai (jab user form fill karega)
     //useSelector hook ka kaam hota hai data ko dikhana,(useSelector ka kaam hai,store pe jana,store se state ke data ko leke aana)
-    const {loading}=useSelector((store)=>store.auth);//abb apne pass loading aa jaayega(useSelector ke through),abb isko use kar lunga (useSelector state ke data ko show karane ka kaam karta hai)
+    const {loading,user}=useSelector((store)=>store.auth);//abb apne pass loading aa jaayega(useSelector ke through),abb isko use kar lunga (useSelector state ke data ko show karane ka kaam karta hai)
     //useSelector yaha se store ke pass pahuchta hai,store ke pass jo ye jo store hai(auth store) in ko bula leta hai,toh store mere console par aa jaayenge(store me)
   //console.log(store.auth); => iska matlab ye auth Store tak pahuch chuka hai(auth Store se hamara auth slice ke andar jo state para hai waha tak pahuch jaaye uske liye .auth)
     //abb jo maine action(store ke andar slice me jo action) banaya tha usko dispatch kar dunga
@@ -61,9 +61,14 @@ const Login = () => {
         dispatch(setLoading(false));
       }
     } 
+    useEffect(()=>{
+      if(user){
+        navigate("/");
+      }
+    },[navigate,user]);
   return (
     <div>
-      <Navbar/>
+      
       <div className="flex items-center justify-center max-w-7xl mx-auto">
         <form  onSubmit={submitHandler} className="w-1/2 border border-gray-200 rounded-md p-4 my-10">
           <h1 className="font-bold text-xl mb-5">Login</h1>

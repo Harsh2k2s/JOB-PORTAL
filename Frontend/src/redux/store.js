@@ -1,6 +1,8 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import authSlice from "./authSlice"
 import jobSlice from "./jobSlice"
+import companySlice  from "./companySlice";
+import applicationSlice from "./applicationSlice";
 import {
     persistReducer,
     FLUSH,
@@ -23,7 +25,9 @@ const persistConfig = {
 //abb mere ko yaha pe rootReducer leke aana hai,combineReducers ke through,toh abb combineReducers() ke andar ek object pass karte hai{} jaise auth & job
 const rootReducer=combineReducers({
     auth:authSlice,//auth store me loading naam ka state hai(auth slice me)  [auth me authSlice aayega]
-    job: jobSlice, //abb jobSlice ko provide karo apne store me   [job ke andar jobSlice]                 [abb mere ko get karni hai saari Jobs]
+    job: jobSlice, //abb jobSlice ko provide karo apne store me   [job ke andar jobSlice]   [abb mere ko get karni hai saari Jobs]
+    company: companySlice,//yaha pe company me companySlice provide kara denge
+    application:applicationSlice,
 })
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

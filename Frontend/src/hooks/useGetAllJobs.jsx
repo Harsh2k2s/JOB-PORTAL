@@ -2,15 +2,16 @@ import { setAllJobs } from '@/redux/jobSlice'
 import { JOB_API_END_POINT } from '@/utils/constant'
 import axios from 'axios'
 import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 const useGetAllJobs = () => {
     const dispatch=useDispatch();//dispatch karne ke liye mujhe leke aana parega useDispatch
+    const {searchedQuery}=useSelector(store=>store.job);
     //iske andar sasbse pahle useEffect() lagao
     useEffect(()=>{
         const fetchAllJobs=async ()=>{ 
             try{//response milega, equal to await lagao & axios.get() karna saari jobs ko get karna hai
-                const res=await axios.get(`${JOB_API_END_POINT}/get`,{withCredentials:true});//& yaha get wali API provide kar do
+                const res=await axios.get(`${JOB_API_END_POINT}/get?keyword=${searchedQuery}`,{withCredentials:true});//& yaha get wali API provide kar do
                 //(get job wali api) [bcoz mujhe saari jobs get karni hai]
 
                 //abb mujhe response milega
@@ -23,7 +24,7 @@ const useGetAllJobs = () => {
             }
         }
         fetchAllJobs();//iske andar hi iss() function ko call bhi karna hai,toh call kar diya
-    },[dispatch])
+    },[dispatch,searchedQuery])
   
 }
 

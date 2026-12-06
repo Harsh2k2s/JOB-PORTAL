@@ -1,9 +1,13 @@
 
 import { Badge } from "./ui/badge"
+import { useNavigate } from "react-router-dom";
+
 
 const LatestJobCards = ({job}) => { //yaha mai multiple Job cards banaunga(multiple Job card ke liye component banaunga)
+    const navigate=useNavigate();
   return ( //yaha job aa jaayegi props me,get kar lenge yaha(saari jobs ko)
-    <div className="p-5 rounded-md shadow-xl bg-white border-gray-100 cursor-pointer"> {/*har ek Job card ke liye css de deta hu*/}
+    <div onClick={()=>navigate(`/description/${job._id}`)} className="p-5 rounded-md shadow-xl bg-white border-gray-100 cursor-pointer"> {/*har ek Job card ke liye css de deta hu*/}
+
         <div>                       {/*yaha pe LatestaJobcards banaunga */}
             <h1 className="font-medium text-lg">{job?.company?.name}</h1>
             <p className="text-sm text-gray-500">India</p>
@@ -25,3 +29,4 @@ export default LatestJobCards
 
 
 //aapko achha-achha badges mil jaayega shadcn/ui se
+
