@@ -6,7 +6,8 @@ const jwt=require('jsonwebtoken');
 const getDataUri = require("../utils/datauri");
 const cloudinary= require("../utils/cloudinary");
 
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction =
+  process.env.NODE_ENV === "production" || Boolean(process.env.RENDER);
 
 const cookieOptions = {
     maxAge: 1 * 24 * 60 * 60 * 1000,
