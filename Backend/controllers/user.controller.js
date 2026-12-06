@@ -5,6 +5,16 @@ const bcrypt=require('bcrypt');
 const jwt=require('jsonwebtoken');
 const getDataUri = require("../utils/datauri");
 const cloudinary= require("../utils/cloudinary");
+
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+    maxAge: 1 * 24 * 60 * 60 * 1000,
+    httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
+};
+
 //user create(register) karane ke liye ye logic hai
 module.exports.register=async function(req,res){ //means register route par jaayega to ye function chalega(means user create/register hoga)
     try{
@@ -104,10 +114,11 @@ module.exports.login=async function(req,res){ //means login route par jaayega to
         }//itna chiz mai bhejunga (to iss user ko ye sab bhej dunga jab bhi ye login karega)
 
         //iss token ko cookie set kiye hai (means iss token ko cookie ke liye store karunga) ,200 => kyonki success hua hai login
-        return res.status(200).cookie("token",token, {maxAge:1*24*60*60*1000, httpOnly:true, sameSite:'strict'}).json({
-            message:`welcome back ${user.fullname}`,//ye jo user hai(iss email ka user jisko hamne login kiya hai,uska fullname)
-            user, //(to iss user ko ye sab bhej dunga jab bhi ye login karega)
-            success:true//login ho gaya
+        return res.status(200).cookie("token",token,cookieOptions).json({
+            message: `welcome back ${user.fullname}`,
+            user,
+            success: true
+             //login ho gaya
         })
     }
     catch(error){//agar koi error aa jata hai login karte time to uss error ko print kar do
@@ -125,13 +136,22 @@ module.exports.login=async function(req,res){ //means login route par jaayega to
 //yaha logout ke liye bhi function(logic) likh dete hai
 module.exports.logout=async function(req,res){ //logout karne ke liye cookie ko empty string set karna hota hai
     try{//apne pass jo token tha usko empty kar diya [masAge:0 => means usko turant expire kar dunga uss cookie ko,logout karne ke liye]
-        return res.status(200).cookie("token","",{maxAge:0}).json({
+        return res.status(200).cookie("token","",{
+            maxAge: 0,
+            httpOnly: true,
+            sameSite: isProduction ? "none" : "lax",
+            secure: isProduction,
+            }).json({
             message:'Logged out successfully',
             success:true
         });
     }
     catch(error){//agar logout nahi hua to error print kar do
         console.log(error);
+        return res.status(500).json({
+            message: "Internal Server Error",
+            success: false
+        });
     }
 }
 

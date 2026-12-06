@@ -1,6 +1,9 @@
 //JOB PORATL
 
 //yaha par apna server create karunga
+const dotenv=require('dotenv');//Database ka password (MONGO_URI), secret keys, aur API credentials ko direct code/GitHub par push hone se bachane ke liye unhe .env file me alag rakha jata hai.[Local machine aur Production server par alag-alag settings (jaise PORT, Database URL) ko bina code badle chalane ke liye]
+dotenv.config({});//iske andar empty object[Ye line aapki root directory me bane .env file ko read karti hai aur usme likhi saari values (jaise MONGO_URI) ko process.env object me load kar deti hai.]
+//Is line ko run karne ke baad hi aap poore code me process.env.MONGO_URI ya process.env.PORT use karke values ko access kar paate hain.[{} (empty object) ka matlab hai ki aap default settings use kar rahe hain (yaani .env file same folder/root me hi majood hai).]
 const express = require('express');//hame express ki jarurat hai to express ko import kar lenge(server create karne ke liye)
 const app = express();
 const cookieParser=require('cookie-parser');
@@ -10,19 +13,34 @@ const userRouter=require('./routes/user_route.js')
 const companyRouter=require('./routes/company_route.js')
 const jobRouter=require('./routes/job_route.js')
 const applicationRouter=require('./routes/application_route.js')
-const dotenv=require('dotenv');//Database ka password (MONGO_URI), secret keys, aur API credentials ko direct code/GitHub par push hone se bachane ke liye unhe .env file me alag rakha jata hai.[Local machine aur Production server par alag-alag settings (jaise PORT, Database URL) ko bina code badle chalane ke liye]
-dotenv.config({});//iske andar empty object[Ye line aapki root directory me bane .env file ko read karti hai aur usme likhi saari values (jaise MONGO_URI) ko process.env object me load kar deti hai.]
-//Is line ko run karne ke baad hi aap poore code me process.env.MONGO_URI ya process.env.PORT use karke values ko access kar paate hain.[{} (empty object) ka matlab hai ki aap default settings use kar rahe hain (yaani .env file same folder/root me hi majood hai).]
+
 //middleware
 // Middleware to parse JSON and urlencoded data
 app.use(express.json());//jab request bhejenge to apna jo data hai wo json format me hoga(ham json pass karne wale hai)[Agar client JSON format mein data bhejta hai, to Express us JSON data ko read karke req.body mein available kar dega.]
 app.use(express.urlencoded({ extended: true }));//HTML form se aane wale data ko read karke req.body mein available karna.
 
 app.use(cookieParser());
-const corsOptions={//yaha coesOptions banayenge
-    origin:'http://localhost:5173', //sabse pahle yaha origin daalenge (origin apna hoga=>jo ham frontend build karenge wo real twite use karenge)
-    credentials: true
-}
+
+const normalizedClientUrl = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.replace(/\/$/, '')
+  : null;
+
+const allowedOrigins = [
+  'http://localhost:5173',
+  normalizedClientUrl,
+].filter(Boolean);
+
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+};
+
 app.use(cors(corsOptions));//uske baad hamne cors jo laaya tha uske andar corsOptions daal denge
 
 app.get('/home',function(req,res){ //ye mera basic sa API hai (yaha hamne '/home' route banaya)
