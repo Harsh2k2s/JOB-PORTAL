@@ -36,13 +36,16 @@ const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error('Not allowed by CORS'));
+      callback(null, false);
     }
   },
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 };
 
 app.use(cors(corsOptions));//uske baad hamne cors jo laaya tha uske andar corsOptions daal denge
+app.options('*', cors(corsOptions));
 
 app.get('/home',function(req,res){ //ye mera basic sa API hai (yaha hamne '/home' route banaya)
     return res.status(200).json({
