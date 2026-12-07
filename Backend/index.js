@@ -21,6 +21,7 @@ app.use(express.urlencoded({ extended: true }));//HTML form se aane wale data ko
 
 app.use(cookieParser());
 
+
 const normalizedClientUrl = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.replace(/\/$/, '')
   : null;
@@ -45,6 +46,17 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));//uske baad hamne cors jo laaya tha uske andar corsOptions daal denge
+
+app.use((req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    cors(corsOptions)(req, res, (err) => {
+      if (err) return next(err);
+      return res.sendStatus(204);
+    });
+  } else {
+    next();
+  }
+});
 
 app.get('/home',function(req,res){ //ye mera basic sa API hai (yaha hamne '/home' route banaya)
     return res.status(200).json({
